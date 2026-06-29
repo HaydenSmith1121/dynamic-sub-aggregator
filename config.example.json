@@ -1,0 +1,32 @@
+{
+  "default_update_interval": 12,
+  "profiles": {
+    "change-this-token": {
+      "name": "my-subscription",
+      "group_name": "Proxy",
+      "xui": {
+        "db_path": "/etc/x-ui/x-ui.db",
+        "client_emails": [
+          "user@example.com"
+        ]
+      },
+      "manual_userinfo": {
+        "total_gb": 1000,
+        "expire": "2026-12-31"
+      },
+      "sources": [
+        {
+          "url": "https://example.com/subscription",
+          "include_userinfo": true
+        },
+        {
+          "file": "/etc/sub-aggregator/nodes.txt",
+          "include_userinfo": false
+        }
+      ],
+      "links": [
+        "vless://uuid@example.com:443?security=tls&type=ws&host=example.com&path=%2Fws#example-node"
+      ]
+    }
+  }
+}
