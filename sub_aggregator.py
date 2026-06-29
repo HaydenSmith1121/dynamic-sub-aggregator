@@ -12,6 +12,7 @@ import re
 import sqlite3
 import sys
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -577,8 +578,6 @@ def dedupe_proxies(proxies: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def render_clash(proxies: list[dict[str, Any]], profile: dict[str, Any]) -> str:
-    if yaml is None:
-        raise RuntimeError("PyYAML is required for Clash output. Install python3-yaml.")
     group_name = str(profile.get("group_name") or "Proxy")
     proxy_names = [str(proxy["name"]) for proxy in proxies]
     group_proxies = proxy_names + ["DIRECT"]
@@ -597,6 +596,8 @@ def render_clash(proxies: list[dict[str, Any]], profile: dict[str, Any]) -> str:
         ],
         "rules": profile.get("rules") or [f"MATCH,{group_name}"],
     }
+    if yaml is None:
+        return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     return yaml.safe_dump(payload, allow_unicode=True, sort_keys=False)
 
 
@@ -624,7 +625,7 @@ class AggregatorHandler(BaseHTTPRequestHandler):
             config = load_config(self.config_path)
             response = build_profile_response(config, token, output_format, self.fetcher)
         except Exception as exc:
-            sys.stderr.write(f"request failed: {exc}\n")
+            sys.stderr.write(f"request failed: {exc}\n{traceback.format_exc()}\n")
             response = Response(500, "internal server error\n", {"Content-Type": "text/plain; charset=utf-8"})
         self.write_response(response)
 

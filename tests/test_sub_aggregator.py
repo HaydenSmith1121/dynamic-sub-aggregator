@@ -163,6 +163,32 @@ class AggregatorTests(unittest.TestCase):
 
         self.assertEqual(response.status, 404)
 
+    def test_clash_response_falls_back_when_pyyaml_is_missing(self):
+        original_yaml = agg.yaml
+        try:
+            agg.yaml = None
+            response = agg.build_profile_response(
+                {
+                    "profiles": {
+                        "token": {
+                            "links": [
+                                "vless://33333333-3333-3333-3333-333333333333/example.com:443?security=tls&type=tcp&sni=example.com#US"
+                            ]
+                        }
+                    }
+                },
+                "token",
+                "clash",
+                agg.StaticFetcher({}),
+            )
+        finally:
+            agg.yaml = original_yaml
+
+        self.assertEqual(response.status, 200)
+        payload = json.loads(response.body)
+        self.assertEqual(payload["proxies"][0]["name"], "US")
+        self.assertEqual(payload["proxy-groups"][0]["name"], "Proxy")
+
 
 if __name__ == "__main__":
     unittest.main()
